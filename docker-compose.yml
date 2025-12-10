@@ -1,0 +1,51 @@
+version: "3.8"
+
+services:
+
+  frontend:
+    build: ./frontend
+    container_name: frontend
+    ports:
+      - "80:80"
+    depends_on:
+      - backend
+
+  backend:
+    build: ./backend
+    container_name: backend
+    environment:
+      MYSQL_HOST: db
+      MYSQL_USER: root
+      MYSQL_PASSWORD: root
+      MYSQL_DB: blogdb
+      SECRET_KEY: supersecretkey
+      JWT_SECRET: jwtsecretkey
+      AWS_REGION: us-east-1
+      S3_BUCKET: final-app-profile-images
+      SNS_TOPIC_ARN: arn:aws:sns:us-east-1:858039354643:blog-user-alerts
+    ports:
+      - "5000:5000"
+    depends_on:
+      db:
+        condition: service_healthy   # <-- IMPORTANT (backend waits for MySQL)
+
+  db:
+    image: mysql:8
+    container_name: db
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: blogdb
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+    healthcheck:                      # <-- THIS IS THE FIX
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  mysql_data:
+

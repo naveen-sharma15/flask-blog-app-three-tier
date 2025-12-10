@@ -1,0 +1,15 @@
+.btn-primary {
+  background: linear-gradient(90deg,#0099ff,#7f56d9) !important;
+  border: none;
+  padding: 10px 20px;
+  border-radius: 10px;
+  font-weight: 600;
+}
+
+.btn-primary:hover {
+  transform: scale(1.03);
+}
+
+.dark .btn-primary {
+  color: white;
+}
